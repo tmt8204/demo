@@ -5,9 +5,6 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
-env:
-  IMAGE_NAME: ${{ secrets.DOCKERHUB_REPO }}
-
 jobs:
   docker:
     runs-on: ubuntu-latest
@@ -22,7 +19,17 @@ jobs:
         run: |
           test -n "${{ secrets.DOCKERHUB_USERNAME }}" || (echo "Missing DOCKERHUB_USERNAME" && exit 1)
           test -n "${{ secrets.DOCKERHUB_TOKEN }}" || (echo "Missing DOCKERHUB_TOKEN" && exit 1)
-          test -n "$IMAGE_NAME" || (echo "Missing DOCKERHUB_REPO (namespace/repo)" && exit 1)
+
+      - name: Resolve image name
+        run: |
+          if [ -n "${{ secrets.DOCKERHUB_REPO }}" ]; then
+            IMAGE_NAME="${{ secrets.DOCKERHUB_REPO }}"
+          else
+            IMAGE_NAME="${{ secrets.DOCKERHUB_USERNAME }}/${GITHUB_REPOSITORY##*/}"
+          fi
+          IMAGE_NAME=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE_NAME=$IMAGE_NAME" >> "$GITHUB_ENV"
+          echo "Docker Hub image: $IMAGE_NAME"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -52,9 +59,15 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-      - name: Triển khai lên DevOps Classroom
+      - name: Show pushed tags
         run: |
-          REPO="tmt8204/demo-app"
+          echo "Pushed image tags:"
+          echo "${{ steps.meta.outputs.tags }}"
+
+      - name: Triển khai lên DevOps Classroom
+        if: ${{ secrets.DEPLOY_URL != '' }}
+        run: |
+          REPO="$IMAGE_NAME"
           CONTAINER_PORT=80
           RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST "${{ secrets.DEPLOY_URL }}?repo=$REPO&tag=latest&slot=1&container_port=$CONTAINER_PORT&strict_container_port=0")
           BODY=$(echo "$RESPONSE" | sed "$d")
