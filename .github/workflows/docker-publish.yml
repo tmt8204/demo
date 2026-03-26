@@ -7,6 +7,7 @@ on:
 
 env:
   IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/${{ github.event.repository.name }}
+  DEPLOY_WEBHOOK_URL: http://ithutech.io.vn/webhook/deploy/0e8e2f9af1f4c6750d182639922e7170
 
 jobs:
   docker:
@@ -45,3 +46,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Trigger deploy webhook
+        run: curl --fail --show-error --silent "$DEPLOY_WEBHOOK_URL"
