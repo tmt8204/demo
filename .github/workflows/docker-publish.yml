@@ -65,8 +65,12 @@ jobs:
           echo "${{ steps.meta.outputs.tags }}"
 
       - name: Triển khai lên DevOps Classroom
-        if: ${{ secrets.DEPLOY_URL != '' }}
         run: |
+          if [ -z "${{ secrets.DEPLOY_URL }}" ]; then
+            echo "DEPLOY_URL chưa được cấu hình, bỏ qua bước deploy."
+            exit 0
+          fi
+
           REPO="$IMAGE_NAME"
           CONTAINER_PORT=80
           RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST "${{ secrets.DEPLOY_URL }}?repo=$REPO&tag=latest&slot=1&container_port=$CONTAINER_PORT&strict_container_port=0")
