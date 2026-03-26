@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gioi thieu ban than</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #1f2937;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        p {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .label {
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <section class="card">
+        <h1 th:text="${profile.fullName}">Ho va ten</h1>
+        <p><span class="label">Vai tro:</span> <span th:text="${profile.role}">Role</span></p>
+        <p><span class="label">Email:</span> <span th:text="${profile.email}">Email</span></p>
+        <p th:text="${profile.bio}">Mo ta ngan</p>
+    </section>
+</div>
+</body>
+</html>
